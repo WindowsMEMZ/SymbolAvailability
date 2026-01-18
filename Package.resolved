@@ -1,0 +1,15 @@
+{
+  "originHash" : "3096ffeb7c66d8916ea6b730ca542fd5c520f010bab7f5f38a91dc1eca4971ed",
+  "pins" : [
+    {
+      "identity" : "swift-gyb",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/swift-library/swift-gyb",
+      "state" : {
+        "revision" : "f76833ee01a7f9c8cf0dd0a7e2ddb7083bdc28dd",
+        "version" : "0.0.1"
+      }
+    }
+  ],
+  "version" : 3
+}

@@ -1,0 +1,43 @@
+//===---*- SymbolAvailability -*-------------------------------------------===//
+//
+// SymbolsInternal.swift
+//
+// This source file is part of the Greatdori! open source project
+//
+// Copyright (c) 2026 WindowsMEMZ
+// Licensed under the MIT License
+//
+//===----------------------------------------------------------------------===//
+
+%{
+    import plistlib
+    
+    # https://docs.swift.org/swift-book/documentation/the-swift-programming-language/lexicalstructure/
+    swiftKeywords = ["associatedtype", "borrowing", "class", "consuming", "deinit", "enum", "extension", "fileprivate", "func", "import", "init", "inout", "internal", "let", "nonisolated", "open", "operator", "precedencegroup", "private", "protocol", "public", "rethrows", "static", "struct", "subscript", "typealias", "var", "break", "case", "catch", "continue", "default", "defer", "do", "else", "fallthrough", "for", "guard", "if", "in", "repeat", "return", "switch", "throw", "where", "while", "Any", "as", "await", "catch", "false", "is", "nil", "rethrows", "self", "Self", "super", "throw", "throws", "true", "try"]
+    
+    def convertName(name: str) -> str:
+        parts = name.split('.')
+        result = parts[0] + ''.join(p.capitalize() for p in parts[1:])
+        if result[0].isdigit():
+            result = '_' + result
+        if result in swiftKeywords:
+            result = '`' + result + '`'
+        return result
+    
+    _availabilityFilePath = "/System/Library/PrivateFrameworks/SFSymbols.framework/Versions/A/Resources/CoreGlyphsPrivate.bundle/Contents/Resources/name_availability.plist"
+    
+    with open(_availabilityFilePath, "rb") as file:
+        availability = plistlib.load(file)
+}%
+
+extension SFSymbol {
+    public enum _Internal {
+        % for symbol, year in availability["symbols"].items():
+%{
+    release = availability["year_to_release"][year]
+}%
+            @available(macOS ${release["macOS"]}, iOS ${release["iOS"]}, watchOS ${release["watchOS"]}, visionOS ${release["visionOS"]}, tvOS ${release["tvOS"]}, *)
+            public static let ${convertName(symbol)}: SFSymbol = .init(named: "${symbol}")
+        % end
+    }
+}

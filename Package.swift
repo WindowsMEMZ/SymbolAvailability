@@ -20,13 +20,13 @@ let package = Package(
         ),
     ],
     dependencies: [
-        .package(url: "https://github.com/swift-library/swift-gyb", from: "0.0.1")
+        .package(url: "https://github.com/swift-library/swift-gyb", from: "0.0.2")
     ],
     targets: [
         .target(
             name: "SymbolAvailability",
             plugins: [
-                .plugin(name: "Gyb", package: "swift-gyb")
+                .plugin(name: "GybPlugin", package: "swift-gyb")
             ]
         )
     ]
